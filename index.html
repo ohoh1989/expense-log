@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="日常記帳" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+  <link id="faviconIcon" rel="icon" type="image/png" href="" />
+  <title>日常記帳</title>
+  <style>
+    :root {
+      --bg-color: #F4F4F6;
+      --card-bg: #FFFFFF;
+      --text-main: #111111;
+      --text-sub: #76767A;
+      --border-color: #E2E2E6;
+      --active-bg: #111111;
+      --active-text: #FFFFFF;
+      --tag-bg: #F0F0F3;
+      --success-bg: #E6F7ED;
+      --success-text: #1E8E3E;
+      --warn-bg: #FEF3C7;
+      --warn-text: #B45309;
+      --neg-color: #1E8E3E;
+      --pos-color: #111111;
+      --danger-color: #DC2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding-bottom: 100px;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .timestamp {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .status-connected {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .status-pending, .status-disconnected {
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-main);
+      font-size: 16px;
+      padding: 0;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      background: var(--tag-bg);
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 10px;
+      height: 10px;
+      background: #D97706;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      display: none;
+    }
+
+    /* Section */
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Pill Grids */
+    .pill-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      border-radius: 22px;
+      padding: 11px 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill-btn.active {
+      background: var(--active-bg);
+      border-color: var(--active-bg);
+      color: var(--active-text);
+    }
+
+    /* Cards & Inputs */
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      border-radius: 20px;
+      padding: 14px 16px;
+    }
+
+    .date-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .amount-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sign-toggle-btn {
+      background: var(--tag-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .sign-toggle-btn:active {
+      background: #DCDCE0;
+    }
+
+    .amount-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--pos-color);
+      outline: none;
+      text-align: right;
+    }
+
+    .amount-input.is-negative {
+      color: var(--neg-color);
+    }
+
+    .amount-input::placeholder {
+      color: #C7C7CC;
+    }
+
+    .unit-label {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-sub);
+      flex-shrink: 0;
+    }
+
+    .note-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      color: var(--text-main);
+      outline: none;
+      resize: none;
+      min-height: 44px;
+    }
+
+    .note-input::placeholder {
+      color: #AEAEB2;
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #F0F0F3;
+    }
+
+    .quick-tag {
+      background: var(--tag-bg);
+      color: var(--text-main);
+      border: none;
+      border-radius: 14px;
+      padding: 5px 11px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .quick-tag:active {
+      background: #DCDCE0;
+    }
+
+    /* Bottom Submit Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(244, 244, 246, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 12px 16px 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .submit-btn {
+      width: 100%;
+      max-width: 448px;
+      background: var(--active-bg);
+      color: var(--active-text);
+      border: none;
+      border-radius: 26px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .submit-btn:disabled {
+      background: #9E9EA4;
+      cursor: not-allowed;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 400px;
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-title {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .modal-scroll-body {
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 2px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #F0F0F3;
+      font-size: 15px;
+    }
+
+    .summary-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .summary-label {
+      color: var(--text-sub);
+    }
+
+    .summary-val {
+      font-weight: 600;
+      text-align: right;
+      max-width: 65%;
+      word-break: break-word;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+      flex-shrink: 0;
+    }
+
+    .modal-actions-single {
+      margin-top: 16px;
+      flex-shrink: 0;
+    }
+
+    .btn-cancel {
+      width: 100%;
+      background: var(--tag-bg);
+      color: var(--text-main);
+      border: none;
+      border-radius: 20px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-confirm {
+      width: 100%;
+      background: var(--active-bg);
+      color: var(--active-text);
+      border: none;
+      border-radius: 20px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .settings-subtitle {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .field-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* Total Balance Banner inside History Modal */
+    .balance-banner {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .balance-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .balance-val {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text-main);
+    }
+
+    .balance-val.is-spent {
+      color: var(--danger-color);
+    }
+
+    /* History List */
+    .history-list {
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 2px;
+    }
+
+    .history-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #F0F0F3;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .history-date {
+      font-size: 13px;
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    .history-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pending-badge {
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      padding: 3px 8px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    .history-cat-badge {
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--active-bg);
+      color: var(--active-text);
+      padding: 3px 10px;
+      border-radius: 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .history-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .history-note {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .history-amount {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--pos-color);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .history-amount.is-negative {
+      color: var(--neg-color);
+    }
+
+    .history-empty {
+      text-align: center;
+      color: var(--text-sub);
+      padding: 32px 0;
+      font-size: 14px;
+    }
+
+    .offline-notice {
+      font-size: 12px;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111111;
+      color: #FFFFFF;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 200;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="title-group">
+      <h1>日常記帳</h1>
+      <div class="timestamp" id="currentTime">載入時間中...</div>
+    </div>
+    <div class="header-actions">
+      <div id="statusBadge" class="status-badge status-disconnected" onclick="handleStatusClick()">
+        ● 未設定連線
+      </div>
+      <button class="icon-btn" onclick="openHistoryModal()" title="最近 10 筆紀錄">
+        🕒
+        <span class="badge-dot" id="historyPendingDot"></span>
+      </button>
+      <button class="icon-btn" onclick="openSettings()" title="系統設定">⚙️</button>
+    </div>
+  </div>
+
+  <!-- ① 日期 -->
+  <div class="section">
+    <div class="section-label">① 日期</div>
+    <div class="card">
+      <input type="date" id="recordDate" class="date-input" />
+    </div>
+  </div>
+
+  <!-- ② 類別 -->
+  <div class="section">
+    <div class="section-label">② 類別</div>
+    <div id="categoryContainer" class="pill-grid-3"></div>
+  </div>
+
+  <!-- ③ 金額 (+/-) -->
+  <div class="section">
+    <div class="section-label">
+      <span>③ 金額（正數為支出，負數為核銷/退費）</span>
+    </div>
+    <div class="card">
+      <div class="amount-wrapper">
+        <button type="button" class="sign-toggle-btn" onclick="toggleAmountSign()" title="切換正負號">+/-</button>
+        <input
+          type="text"
+          id="amountInput"
+          class="amount-input"
+          inputmode="decimal"
+          placeholder="0"
+          oninput="handleAmountInput(this)"
+        />
+        <span class="unit-label">元</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ 內容 -->
+  <div class="section">
+    <div class="section-label">④ 內容</div>
+    <div class="card">
+      <textarea id="contentInput" class="note-input" placeholder="輸入消費明細（例如：午餐、好市多、核銷）"></textarea>
+      <div class="quick-tags" id="quickTagsContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Submit Button -->
+<div class="bottom-bar">
+  <button class="submit-btn" onclick="openConfirmModal()">
+    <span>✓</span> 送出記帳
+  </button>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-card">
+    <h3 class="modal-title">確認記帳內容</h3>
+    <div id="confirmSummary"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeConfirmModal()">取消修改</button>
+      <button class="btn-confirm" id="finalSubmitBtn" onclick="submitData()">確認送出</button>
+    </div>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal-overlay" id="historyModal" onclick="if(event.target === this) closeHistoryModal()">
+  <div class="modal-card">
+    <h3 class="modal-title">最近 10 筆記帳紀錄</h3>
+    <div id="totalBalanceBox" class="balance-banner" style="display: none;">
+      <span class="balance-label">目前總餘額</span>
+      <span id="totalBalanceVal" class="balance-val">--</span>
+    </div>
+    <div id="historyContent" class="history-list"></div>
+    <div class="modal-actions-single">
+      <button class="btn-cancel" onclick="closeHistoryModal()">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal" onclick="if(event.target === this) closeSettings()">
+  <div class="modal-card">
+    <h3 class="modal-title">系統設定</h3>
+    <div class="modal-scroll-body">
+      <div class="settings-subtitle">Google Sheet 連線設定</div>
+      <div class="field-group">
+        <label>Apps Script Web App 網址</label>
+        <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="field-group" style="margin-bottom: 4px;">
+        <label>驗證密碼 (SECRET_TOKEN)</label>
+        <input type="password" id="gasTokenInput" placeholder="輸入 GAS 設定的密碼" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeSettings()">取消</button>
+      <button class="btn-confirm" onclick="saveSettings()">儲存設定</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ==========================================
+  // 類別與預設設定 (預設選取「飲食」)
+  // ==========================================
+  const DEFAULT_CATEGORY = "飲食";
+
+  const CATEGORIES = [
+    "飲食", "日常用品", "交通",
+    "機車", "毛孩", "水電瓦斯",
+    "電話網路", "醫療保健", "娛樂",
+    "服飾", "旅遊", "電子產品",
+    "健身房", "交際應酬", "保險",
+    "孝親", "安太座", "學習深造",
+    "繳稅", "副業", "意外"
+  ];
+
+  // 各類別專屬快速標籤（程式渲染時會確保每個類別都有「核銷」）
+  const CATEGORY_TAGS = {
+    "飲食": ["午餐", "晚餐", "早餐", "飲料/咖啡", "好市多", "全聯"],
+    "日常用品": ["蝦皮", "全聯", "好市多"],
+    "交通": ["高鐵", "台鐵", "捷運/公車", "停車費"],
+    "機車": ["加油", "機油保養", "維修"],
+    "毛孩": ["貓乾乾", "主食罐", "貓砂", "保健品", "看診", "蝦皮"],
+    "水電瓦斯": ["電費", "水費", "天然氣費", "管理費"],
+    "電話網路": ["手機月租", "家用網路"],
+    "醫療保健": ["門診", "藥局", "保健食品"],
+    "娛樂": ["電影", "串流訂閱", "遊戲"],
+    "服飾": ["上衣/褲子", "鞋子", "蝦皮"],
+    "旅遊": ["住宿", "機票/車票", "門票", "伴手禮"],
+    "電子產品": ["底片基金", "配件", "蝦皮"],
+    "健身房": ["月費", "教練課", "乳清/補給"],
+    "交際應酬": ["聚餐", "禮盒", "紅白包"],
+    "保險": ["壽險/醫療險", "產險/車險"],
+    "孝親": ["孝親費", "節日禮金"],
+    "安太座": ["禮物", "大餐", "日常採買"],
+    "學習深造": ["書籍", "線上課程", "檢定報名"],
+    "繳稅": ["地價稅", "房屋稅", "綜所稅", "牌照稅/燃料費"],
+    "副業": ["進貨/耗材", "軟體訂閱", "接案收入"],
+    "意外": ["罰單", "維修", "臨時支出"]
+  };
+
+  const DEFAULT_TAGS = ["蝦皮", "現金", "刷卡"];
+
+  // ==========================================
+  // 註冊 Service Worker (支援離線秒開網頁)
+  // ==========================================
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  // ==========================================
+  // 繪製客製化極簡黑白記帳本 Icon
+  // ==========================================
+  function generateLedgerIcon() {
+    const size = 180;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#F4F4F6";
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.fillStyle = "#111111";
+    ctx.beginPath();
+    ctx.roundRect(38, 30, 104, 120, 22);
+    ctx.fill();
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 64px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("$", 90, 92);
+
+    const dataUrl = canvas.toDataURL("image/png");
+    document.getElementById("appleTouchIcon").href = dataUrl;
+    document.getElementById("faviconIcon").href = dataUrl;
+  }
+
+  // ==========================================
+  // 離線佇列與快取管理
+  // ==========================================
+  const GAS_URL_KEY = "EXPENSE_GAS_URL";
+  const GAS_TOKEN_KEY = "EXPENSE_GAS_TOKEN";
+  const QUEUE_KEY = "EXPENSE_OFFLINE_QUEUE";
+  const CACHE_HISTORY_KEY = "EXPENSE_CACHED_HISTORY";
+  const CACHE_BALANCE_KEY = "EXPENSE_CACHED_BALANCE";
+  let isSyncing = false;
+
+  function getOfflineQueue() {
+    try {
+      return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  function saveOfflineQueue(queue) {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+    updateStatusUI();
+  }
+
+  function enqueueRecord(payload) {
+    const queue = getOfflineQueue();
+    queue.push({
+      ...payload,
+      queuedAt: Date.now()
+    });
+    saveOfflineQueue(queue);
+  }
+
+  async function syncOfflineQueue(silent = false) {
+    if (isSyncing || !navigator.onLine) return;
+
+    const gasUrl = localStorage.getItem(GAS_URL_KEY);
+    const gasToken = localStorage.getItem(GAS_TOKEN_KEY);
+    if (!gasUrl || !gasToken) return;
+
+    let queue = getOfflineQueue();
+    if (queue.length === 0) return;
+
+    isSyncing = true;
+    updateStatusUI();
+    let syncedCount = 0;
+
+    while (queue.length > 0 && navigator.onLine) {
+      const item = queue[0];
+      try {
+        const response = await fetch(gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            token: gasToken,
+            date: item.date,
+            category: item.category,
+            amount: item.amount,
+            content: item.content
+          })
+        });
+        const result = await response.json();
+        if (result.status === "success") {
+          queue.shift();
+          saveOfflineQueue(queue);
+          syncedCount++;
+        } else {
+          break;
+        }
+      } catch (err) {
+        break;
+      }
+    }
+
+    isSyncing = false;
+    updateStatusUI();
+
+    if (syncedCount > 0) {
+      showToast(`✅ 已自動補上傳 ${syncedCount} 筆離線記帳！`);
+      if (document.getElementById("historyModal").classList.contains("show")) {
+        openHistoryModal();
+      }
+    }
+  }
+
+  window.addEventListener("online", () => {
+    updateStatusUI();
+    syncOfflineQueue();
+  });
+  window.addEventListener("offline", () => {
+    updateStatusUI();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      syncOfflineQueue();
+    }
+  });
+
+  // State
+  let selectedCategory = DEFAULT_CATEGORY;
+
+  // Init
+  generateLedgerIcon();
+
+  window.addEventListener("DOMContentLoaded", () => {
+    updateClock();
+    setInterval(updateClock, 30000);
+    setTodayDate();
+    selectCategory(DEFAULT_CATEGORY);
+    updateStatusUI();
+    syncOfflineQueue();
+  });
+
+  function updateClock() {
+    const now = new Date();
+    const str = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    document.getElementById("currentTime").textContent = `🕒 ${str}`;
+  }
+
+  function setTodayDate() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    document.getElementById("recordDate").value = `${yyyy}-${mm}-${dd}`;
+  }
+
+  function renderCategories() {
+    const container = document.getElementById("categoryContainer");
+    container.innerHTML = "";
+    CATEGORIES.forEach(cat => {
+      const btn = document.createElement("div");
+      btn.className = `pill-btn ${cat === selectedCategory ? "active" : ""}`;
+      btn.textContent = cat;
+      btn.onclick = () => selectCategory(cat);
+      container.appendChild(btn);
+    });
+  }
+
+  function selectCategory(cat) {
+    selectedCategory = cat;
+    renderCategories();
+    const baseTags = CATEGORY_TAGS[cat] || DEFAULT_TAGS;
+    // 確保每個項目都固定包含「核銷」標籤
+    const tags = baseTags.includes("核銷") ? baseTags : [...baseTags, "核銷"];
+    renderQuickTags(tags);
+  }
+
+  function handleAmountInput(el) {
+    let val = el.value;
+    val = val.replace(/[^0-9.-]/g, "");
+    if (val.indexOf("-") > 0) {
+      val = val.replace(/-/g, "");
+    }
+    if ((val.match(/-/g) || []).length > 1) {
+      val = "-" + val.replace(/-/g, "");
+    }
+    const parts = val.split(".");
+    if (parts.length > 2) {
+      val = parts[0] + "." + parts.slice(1).join("");
+    }
+    el.value = val;
+    updateAmountStyle(val);
+  }
+
+  function toggleAmountSign() {
+    const el = document.getElementById("amountInput");
+    let val = el.value.trim();
+    if (!val) {
+      el.value = "-";
+    } else if (val.startsWith("-")) {
+      el.value = val.slice(1);
+    } else {
+      el.value = "-" + val;
+    }
+    updateAmountStyle(el.value);
+    el.focus();
+  }
+
+  function updateAmountStyle(val) {
+    const el = document.getElementById("amountInput");
+    if (String(val).startsWith("-")) {
+      el.classList.add("is-negative");
+    } else {
+      el.classList.remove("is-negative");
+    }
+  }
+
+  function renderQuickTags(tags) {
+    const container = document.getElementById("quickTagsContainer");
+    if (!tags.length) {
+      container.style.display = "none";
+      return;
+    }
+    container.style.display = "flex";
+    container.innerHTML = "";
+    tags.forEach(tag => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quick-tag";
+      btn.textContent = tag;
+      btn.onclick = () => {
+        const contentEl = document.getElementById("contentInput");
+        contentEl.value = contentEl.value ? `${contentEl.value}/${tag}` : tag;
+        if (tag === "核銷") {
+          const amtEl = document.getElementById("amountInput");
+          if (amtEl.value && !amtEl.value.startsWith("-")) {
+            amtEl.value = "-" + amtEl.value;
+            updateAmountStyle(amtEl.value);
+          }
+        }
+      };
+      container.appendChild(btn);
+    });
+  }
+
+  // Confirm Modal Logic
+  function openConfirmModal() {
+    const dateVal = document.getElementById("recordDate").value;
+    if (!dateVal) {
+      showToast("請選擇日期");
+      return;
+    }
+
+    const rawAmount = document.getElementById("amountInput").value.trim();
+    const numAmount = Number(rawAmount);
+    if (!rawAmount || rawAmount === "-" || isNaN(numAmount) || numAmount === 0) {
+      showToast("請輸入有效的正負金額");
+      return;
+    }
+
+    const contentVal = document.getElementById("contentInput").value.trim();
+    if (!contentVal) {
+      showToast("請輸入消費內容");
+      return;
+    }
+
+    const formattedDate = dateVal.replace(/-/g, "/");
+    const formattedAmount = numAmount.toLocaleString("zh-TW");
+
+    document.getElementById("confirmSummary").innerHTML = `
+      <div class="summary-row"><span class="summary-label">日期</span><span class="summary-val">${formattedDate}</span></div>
+      <div class="summary-row"><span class="summary-label">類別</span><span class="summary-val">${escapeHtml(selectedCategory)}</span></div>
+      <div class="summary-row"><span class="summary-label">金額(+/-)</span><span class="summary-val" style="color:${numAmount < 0 ? '#1E8E3E' : '#111111'}">${formattedAmount} 元</span></div>
+      <div class="summary-row"><span class="summary-label">內容</span><span class="summary-val">${escapeHtml(contentVal)}</span></div>
+    `;
+
+    document.getElementById("confirmModal").classList.add("show");
+  }
+
+  function closeConfirmModal() {
+    document.getElementById("confirmModal").classList.remove("show");
+  }
+
+  function resetFormAfterSubmit() {
+    const amtEl = document.getElementById("amountInput");
+    amtEl.value = "";
+    updateAmountStyle("");
+    document.getElementById("contentInput").value = "";
+    selectCategory(DEFAULT_CATEGORY);
+  }
+
+  async function submitData() {
+    const gasUrl = localStorage.getItem(GAS_URL_KEY);
+    const gasToken = localStorage.getItem(GAS_TOKEN_KEY);
+
+    if (!gasUrl || !gasToken) {
+      closeConfirmModal();
+      showToast("請先完成右上角 ⚙️ 連線設定");
+      openSettings();
+      return;
+    }
+
+    const formattedDate = document.getElementById("recordDate").value.replace(/-/g, "/");
+    const numAmount = Number(document.getElementById("amountInput").value.trim());
+    const contentVal = document.getElementById("contentInput").value.trim();
+
+    const recordData = {
+      date: formattedDate,
+      category: selectedCategory,
+      amount: numAmount,
+      content: contentVal
+    };
+
+    if (!navigator.onLine) {
+      enqueueRecord(recordData);
+      closeConfirmModal();
+      resetFormAfterSubmit();
+      showToast("📦 目前無網路，已暫存本機待恢復連線自動上傳");
+      return;
+    }
+
+    const btn = document.getElementById("finalSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "傳送中...";
+
+    try {
+      const response = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ token: gasToken, ...recordData })
+      });
+
+      const result = await response.json();
+      if (result.status === "success") {
+        closeConfirmModal();
+        resetFormAfterSubmit();
+        showToast("✅ 已成功寫入 Google Sheet！");
+        syncOfflineQueue(true);
+      } else {
+        showToast("❌ 失敗：" + result.message);
+      }
+    } catch (error) {
+      enqueueRecord(recordData);
+      closeConfirmModal();
+      resetFormAfterSubmit();
+      showToast("📦 網路中斷，已暫存本機待恢復連線自動上傳");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "確認送出";
+    }
+  }
+
+  function renderTotalBalance(balance) {
+    const box = document.getElementById("totalBalanceBox");
+    const valEl = document.getElementById("totalBalanceVal");
+
+    if (balance === null || balance === undefined || isNaN(Number(balance))) {
+      box.style.display = "none";
+      return;
+    }
+
+    const num = Number(balance);
+    box.style.display = "flex";
+    valEl.textContent = `${num.toLocaleString("zh-TW")} 元`;
+    if (num < 0) {
+      valEl.classList.add("is-spent");
+    } else {
+      valEl.classList.remove("is-spent");
+    }
+  }
+
+  // History Modal Logic
+  async function openHistoryModal() {
+    const gasUrl = localStorage.getItem(GAS_URL_KEY);
+    const gasToken = localStorage.getItem(GAS_TOKEN_KEY);
+
+    if (!gasUrl || !gasToken) {
+      showToast("請先完成右上角 ⚙️ 連線設定");
+      openSettings();
+      return;
+    }
+
+    const container = document.getElementById("historyContent");
+    document.getElementById("historyModal").classList.add("show");
+
+    const cachedBal = localStorage.getItem(CACHE_BALANCE_KEY);
+    renderTotalBalance(cachedBal !== null ? Number(cachedBal) : null);
+
+    const pendingList = getOfflineQueue()
+      .map(item => ({ ...item, isPending: true }))
+      .reverse();
+
+    if (navigator.onLine && pendingList.length > 0 && !isSyncing) {
+      syncOfflineQueue();
+    }
+
+    let remoteRecords = [];
+    let isOfflineFallback = false;
+
+    if (navigator.onLine) {
+      container.innerHTML = `<div class="history-empty">讀取最新紀錄中...</div>`;
+      try {
+        const url = `${gasUrl}?action=history&token=${encodeURIComponent(gasToken)}`;
+        const response = await fetch(url);
+        const result = await response.json();
+        if (result.status === "success" && Array.isArray(result.records)) {
+          remoteRecords = result.records;
+          localStorage.setItem(CACHE_HISTORY_KEY, JSON.stringify(remoteRecords));
+
+          if (result.totalBalance !== null && result.totalBalance !== undefined) {
+            localStorage.setItem(CACHE_BALANCE_KEY, String(result.totalBalance));
+            renderTotalBalance(result.totalBalance);
+          }
+        }
+      } catch (err) {
+        isOfflineFallback = true;
+        remoteRecords = JSON.parse(localStorage.getItem(CACHE_HISTORY_KEY) || "[]");
+      }
+    } else {
+      isOfflineFallback = true;
+      remoteRecords = JSON.parse(localStorage.getItem(CACHE_HISTORY_KEY) || "[]");
+    }
+
+    const combined = [...pendingList, ...remoteRecords].slice(0, 10);
+
+    if (combined.length === 0) {
+      container.innerHTML = `<div class="history-empty">目前還沒有任何記帳紀錄</div>`;
+      return;
+    }
+
+    const offlineBanner = isOfflineFallback
+      ? `<div class="offline-notice">目前為離線狀態，恢復網路後將自動補上傳待傳紀錄</div>`
+      : "";
+
+    const listHtml = combined.map(r => {
+      const parsedDate = new Date(r.date);
+      const cleanDate = !isNaN(parsedDate)
+        ? `${parsedDate.getFullYear()}/${String(parsedDate.getMonth() + 1).padStart(2, '0')}/${String(parsedDate.getDate()).padStart(2, '0')}`
+        : r.date;
+
+      const amtNum = Number(r.amount);
+      const isNeg = !isNaN(amtNum) && amtNum < 0;
+      const amtText = !isNaN(amtNum) ? amtNum.toLocaleString("zh-TW") : r.amount;
+      const pendingBadge = r.isPending ? `<span class="pending-badge">⏳ 待上傳</span>` : "";
+
+      return `
+        <div class="history-item">
+          <div class="history-top">
+            <span class="history-date">${escapeHtml(cleanDate)}</span>
+            <div class="history-badges">
+              ${pendingBadge}
+              <span class="history-cat-badge">${escapeHtml(r.category)}</span>
+            </div>
+          </div>
+          <div class="history-main">
+            <div class="history-note">${escapeHtml(r.content)}</div>
+            <div class="history-amount ${isNeg ? 'is-negative' : ''}">${escapeHtml(amtText)}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    container.innerHTML = offlineBanner + listHtml;
+  }
+
+  function closeHistoryModal() {
+    document.getElementById("historyModal").classList.remove("show");
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // Settings Logic
+  function handleStatusClick() {
+    const hasConfig = localStorage.getItem(GAS_URL_KEY) && localStorage.getItem(GAS_TOKEN_KEY);
+    if (!hasConfig) {
+      openSettings();
+    } else if (getOfflineQueue().length > 0) {
+      if (navigator.onLine) {
+        syncOfflineQueue();
+      } else {
+        openHistoryModal();
+      }
+    }
+  }
+
+  function openSettings() {
+    document.getElementById("gasUrlInput").value = localStorage.getItem(GAS_URL_KEY) || "";
+    document.getElementById("gasTokenInput").value = localStorage.getItem(GAS_TOKEN_KEY) || "";
+    document.getElementById("settingsModal").classList.add("show");
+  }
+
+  function closeSettings() {
+    document.getElementById("settingsModal").classList.remove("show");
+  }
+
+  function saveSettings() {
+    const url = document.getElementById("gasUrlInput").value.trim();
+    const token = document.getElementById("gasTokenInput").value.trim();
+    if (!url || !token) {
+      showToast("請完整填寫 Google Sheet 網址與密碼");
+      return;
+    }
+
+    localStorage.setItem(GAS_URL_KEY, url);
+    localStorage.setItem(GAS_TOKEN_KEY, token);
+    closeSettings();
+    updateStatusUI();
+    showToast("設定已儲存");
+    syncOfflineQueue();
+  }
+
+  function updateStatusUI() {
+    const badge = document.getElementById("statusBadge");
+    const dot = document.getElementById("historyPendingDot");
+    const hasConfig = localStorage.getItem(GAS_URL_KEY) && localStorage.getItem(GAS_TOKEN_KEY);
+    const pendingCount = getOfflineQueue().length;
+
+    dot.style.display = pendingCount > 0 ? "block" : "none";
+
+    if (!hasConfig) {
+      badge.className = "status-badge status-disconnected";
+      badge.textContent = "● 點此設定連線";
+      return;
+    }
+
+    if (isSyncing) {
+      badge.className = "status-badge status-pending";
+      badge.textContent = "● 同步補傳中...";
+    } else if (pendingCount > 0) {
+      badge.className = "status-badge status-pending";
+      badge.textContent = `● 待上傳 (${pendingCount} 筆)`;
+    } else if (!navigator.onLine) {
+      badge.className = "status-badge status-pending";
+      badge.textContent = "● 離線模式";
+    } else {
+      badge.className = "status-badge status-connected";
+      badge.textContent = "● 已設定連線";
+    }
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2800);
+  }
+</script>
+
+</body>
+</html>
