@@ -783,7 +783,7 @@
   }
 
   // ==========================================
-  // 繪製客製化極簡黑白計算機 Icon
+  // 繪製客製化極簡黑白計算機 Icon（比例對齊貓掌留白）
   // ==========================================
   function generateLedgerIcon() {
     const size = 180;
@@ -808,45 +808,45 @@
       ctx.fill();
     };
 
-    // 2. 計算機外框
+    // 2. 計算機外框（上下左右留出充足邊距，與貓掌視覺比例一致）
     ctx.fillStyle = "#111111";
-    fillRoundRect(28, 16, 124, 148, 18);
+    fillRoundRect(43, 34, 94, 112, 15);
 
     // 3. 上方螢幕
     ctx.fillStyle = "#FFFFFF";
-    fillRoundRect(40, 26, 100, 32, 6);
+    fillRoundRect(52, 42, 76, 24, 5);
 
     // 4. 第一排三個功能鍵
-    fillRoundRect(40, 66, 28, 12, 4);
-    fillRoundRect(76, 66, 28, 12, 4);
-    fillRoundRect(112, 66, 28, 12, 4);
+    fillRoundRect(52, 72, 21, 9, 3);
+    fillRoundRect(79.5, 72, 21, 9, 3);
+    fillRoundRect(107, 72, 21, 9, 3);
 
     // 5. 四則運算鍵 (+, ×, -, ÷) 與右側等號大鍵 (=)
-    fillRoundRect(40, 86, 28, 24, 6);
-    fillRoundRect(40, 118, 28, 24, 6);
-    fillRoundRect(76, 86, 28, 24, 6);
-    fillRoundRect(76, 118, 28, 24, 6);
-    fillRoundRect(112, 86, 28, 56, 8);
+    fillRoundRect(52, 87, 21, 18, 4.5);
+    fillRoundRect(52, 111, 21, 18, 4.5);
+    fillRoundRect(79.5, 87, 21, 18, 4.5);
+    fillRoundRect(79.5, 111, 21, 18, 4.5);
+    fillRoundRect(107, 87, 21, 42, 6);
 
     // 6. 按鍵符號
     ctx.fillStyle = "#111111";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    ctx.font = "bold 22px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("+", 54, 98);
+    ctx.font = "bold 17px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("+", 62.5, 96);
+
+    ctx.font = "bold 14px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("×", 62.5, 120);
 
     ctx.font = "bold 18px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("×", 54, 130);
+    ctx.fillText("−", 90, 95.5);
 
-    ctx.font = "bold 24px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("−", 90, 97);
+    ctx.font = "bold 16px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("÷", 90, 119.5);
 
-    ctx.font = "bold 20px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("÷", 90, 129);
-
-    ctx.font = "bold 24px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("=", 126, 114);
+    ctx.font = "bold 18px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("=", 117.5, 108);
 
     // 7. 輸出 Data URL 並綁定至 Apple Touch Icon 與 Favicon
     const dataUrl = canvas.toDataURL("image/png");
