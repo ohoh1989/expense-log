@@ -1056,7 +1056,7 @@
       btn.textContent = tag;
       btn.onclick = () => {
         const contentEl = document.getElementById("contentInput");
-        contentEl.value = contentEl.value ? `${contentEl.value}/${tag}` : tag;
+        contentEl.value = contentEl.value ? `${contentEl.value}、${tag}` : tag;
         if (tag === "核銷") {
           const amtEl = document.getElementById("amountInput");
           if (amtEl.value && !amtEl.value.startsWith("-")) {
