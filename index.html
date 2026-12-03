@@ -26,6 +26,7 @@
       --neg-color: #1E8E3E;
       --pos-color: #111111;
       --danger-color: #DC2626;
+      --danger-bg: #FEE2E2;
     }
 
     * {
@@ -146,6 +147,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      min-height: 24px;
+    }
+
+    .clear-note-btn {
+      background: var(--tag-bg);
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .clear-note-btn:active {
+      background: #DCDCE0;
+      color: var(--text-main);
     }
 
     /* Pill Grids */
@@ -421,6 +442,11 @@
       cursor: pointer;
     }
 
+    .btn-confirm:disabled {
+      background: #9E9EA4;
+      cursor: not-allowed;
+    }
+
     .settings-subtitle {
       font-size: 14px;
       font-weight: 700;
@@ -439,13 +465,23 @@
       margin-bottom: 6px;
     }
 
-    .field-group input {
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      font-size: 14px;
+      font-size: 15px;
+      color: var(--text-main);
+      background: var(--card-bg);
       outline: none;
+    }
+
+    .edit-amount-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
     }
 
     /* Total Balance Banner inside History Modal */
@@ -563,6 +599,38 @@
       color: var(--neg-color);
     }
 
+    .history-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .history-action-btn {
+      border: 1px solid var(--border-color);
+      background: var(--tag-bg);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .history-action-btn:active {
+      background: #DCDCE0;
+    }
+
+    .history-action-btn.delete {
+      background: var(--danger-bg);
+      border-color: #FECACA;
+      color: var(--danger-color);
+    }
+
+    .history-action-btn.delete:active {
+      background: #FECACA;
+    }
+
     .history-empty {
       text-align: center;
       color: var(--text-sub);
@@ -663,9 +731,17 @@
 
   <!-- ④ 內容 -->
   <div class="section">
-    <div class="section-label">④ 內容</div>
+    <div class="section-label">
+      <span>④ 內容</span>
+      <button type="button" id="clearContentBtn" class="clear-note-btn" onclick="clearContentInput()">✕ 清除</button>
+    </div>
     <div class="card">
-      <textarea id="contentInput" class="note-input" placeholder="輸入消費明細（例如：午餐、好市多、核銷）"></textarea>
+      <textarea
+        id="contentInput"
+        class="note-input"
+        placeholder="輸入消費明細（例如：午餐、好市多、核銷）"
+        oninput="updateClearContentBtn()"
+      ></textarea>
       <div class="quick-tags" id="quickTagsContainer"></div>
     </div>
   </div>
@@ -701,6 +777,38 @@
     <div id="historyContent" class="history-list"></div>
     <div class="modal-actions-single">
       <button class="btn-cancel" onclick="closeHistoryModal()">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Record Modal -->
+<div class="modal-overlay" id="editModal" onclick="if(event.target === this) closeEditModal()">
+  <div class="modal-card">
+    <h3 class="modal-title">編輯記帳紀錄</h3>
+    <div class="modal-scroll-body">
+      <div class="field-group">
+        <label>日期</label>
+        <input type="date" id="editDateInput" />
+      </div>
+      <div class="field-group">
+        <label>類別</label>
+        <select id="editCategorySelect"></select>
+      </div>
+      <div class="field-group">
+        <label>金額 (+/-)</label>
+        <div class="edit-amount-row">
+          <button type="button" class="sign-toggle-btn" onclick="toggleEditAmountSign()">+/-</button>
+          <input type="text" id="editAmountInput" inputmode="decimal" oninput="handleAmountInput(this)" />
+        </div>
+      </div>
+      <div class="field-group" style="margin-bottom: 4px;">
+        <label>內容</label>
+        <textarea id="editContentInput" rows="2" placeholder="輸入消費明細"></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeEditModal()">取消</button>
+      <button class="btn-confirm" id="saveEditBtn" onclick="saveEditRecord()">儲存修改</button>
     </div>
   </div>
 </div>
@@ -792,11 +900,9 @@
     canvas.height = size;
     const ctx = canvas.getContext("2d");
 
-    // 1. 底色：與網頁背景一致
     ctx.fillStyle = "#F4F4F6";
     ctx.fillRect(0, 0, size, size);
 
-    // 圓角矩形輔助函式（相容所有 iOS / Safari 版本）
     const fillRoundRect = (x, y, w, h, r) => {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -808,27 +914,22 @@
       ctx.fill();
     };
 
-    // 2. 計算機外框（上下左右留出充足邊距，與貓掌視覺比例一致）
     ctx.fillStyle = "#111111";
     fillRoundRect(43, 34, 94, 112, 15);
 
-    // 3. 上方螢幕
     ctx.fillStyle = "#FFFFFF";
     fillRoundRect(52, 42, 76, 24, 5);
 
-    // 4. 第一排三個功能鍵
     fillRoundRect(52, 72, 21, 9, 3);
     fillRoundRect(79.5, 72, 21, 9, 3);
     fillRoundRect(107, 72, 21, 9, 3);
 
-    // 5. 四則運算鍵 (+, ×, -, ÷) 與右側等號大鍵 (=)
     fillRoundRect(52, 87, 21, 18, 4.5);
     fillRoundRect(52, 111, 21, 18, 4.5);
     fillRoundRect(79.5, 87, 21, 18, 4.5);
     fillRoundRect(79.5, 111, 21, 18, 4.5);
     fillRoundRect(107, 87, 21, 42, 6);
 
-    // 6. 按鍵符號
     ctx.fillStyle = "#111111";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -848,7 +949,6 @@
     ctx.font = "bold 18px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.fillText("=", 117.5, 108);
 
-    // 7. 輸出 Data URL 並綁定至 Apple Touch Icon 與 Favicon
     const dataUrl = canvas.toDataURL("image/png");
     document.getElementById("appleTouchIcon").href = dataUrl;
     document.getElementById("faviconIcon").href = dataUrl;
@@ -907,6 +1007,7 @@
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
+            action: "create",
             token: gasToken,
             date: item.date,
             category: item.category,
@@ -953,6 +1054,8 @@
 
   // State
   let selectedCategory = DEFAULT_CATEGORY;
+  let displayedHistoryItems = [];
+  let editingTarget = null; // { isPending, queueIndex, rowIndex }
 
   // Init
   generateLedgerIcon();
@@ -962,6 +1065,7 @@
     setInterval(updateClock, 30000);
     setTodayDate();
     selectCategory(DEFAULT_CATEGORY);
+    updateClearContentBtn();
     updateStatusUI();
     syncOfflineQueue();
   });
@@ -996,7 +1100,6 @@
     selectedCategory = cat;
     renderCategories();
     const baseTags = CATEGORY_TAGS[cat] || DEFAULT_TAGS;
-    // 確保每個項目都固定包含「核銷」標籤
     const tags = baseTags.includes("核銷") ? baseTags : [...baseTags, "核銷"];
     renderQuickTags(tags);
   }
@@ -1015,7 +1118,9 @@
       val = parts[0] + "." + parts.slice(1).join("");
     }
     el.value = val;
-    updateAmountStyle(val);
+    if (el.id === "amountInput") {
+      updateAmountStyle(val);
+    }
   }
 
   function toggleAmountSign() {
@@ -1032,6 +1137,19 @@
     el.focus();
   }
 
+  function toggleEditAmountSign() {
+    const el = document.getElementById("editAmountInput");
+    let val = el.value.trim();
+    if (!val) {
+      el.value = "-";
+    } else if (val.startsWith("-")) {
+      el.value = val.slice(1);
+    } else {
+      el.value = "-" + val;
+    }
+    el.focus();
+  }
+
   function updateAmountStyle(val) {
     const el = document.getElementById("amountInput");
     if (String(val).startsWith("-")) {
@@ -1039,6 +1157,20 @@
     } else {
       el.classList.remove("is-negative");
     }
+  }
+
+  // 一鍵清除內容功能
+  function updateClearContentBtn() {
+    const contentEl = document.getElementById("contentInput");
+    const clearBtn = document.getElementById("clearContentBtn");
+    clearBtn.style.display = contentEl.value.length > 0 ? "inline-flex" : "none";
+  }
+
+  function clearContentInput() {
+    const contentEl = document.getElementById("contentInput");
+    contentEl.value = "";
+    updateClearContentBtn();
+    contentEl.focus();
   }
 
   function renderQuickTags(tags) {
@@ -1057,6 +1189,7 @@
       btn.onclick = () => {
         const contentEl = document.getElementById("contentInput");
         contentEl.value = contentEl.value ? `${contentEl.value}、${tag}` : tag;
+        updateClearContentBtn();
         if (tag === "核銷") {
           const amtEl = document.getElementById("amountInput");
           if (amtEl.value && !amtEl.value.startsWith("-")) {
@@ -1112,6 +1245,7 @@
     amtEl.value = "";
     updateAmountStyle("");
     document.getElementById("contentInput").value = "";
+    updateClearContentBtn();
     selectCategory(DEFAULT_CATEGORY);
   }
 
@@ -1153,7 +1287,7 @@
       const response = await fetch(gasUrl, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ token: gasToken, ...recordData })
+        body: JSON.stringify({ action: "create", token: gasToken, ...recordData })
       });
 
       const result = await response.json();
@@ -1212,8 +1346,9 @@
     const cachedBal = localStorage.getItem(CACHE_BALANCE_KEY);
     renderTotalBalance(cachedBal !== null ? Number(cachedBal) : null);
 
-    const pendingList = getOfflineQueue()
-      .map(item => ({ ...item, isPending: true }))
+    const rawQueue = getOfflineQueue();
+    const pendingList = rawQueue
+      .map((item, idx) => ({ ...item, isPending: true, queueIndex: idx }))
       .reverse();
 
     if (navigator.onLine && pendingList.length > 0 && !isSyncing) {
@@ -1247,27 +1382,31 @@
       remoteRecords = JSON.parse(localStorage.getItem(CACHE_HISTORY_KEY) || "[]");
     }
 
-    const combined = [...pendingList, ...remoteRecords].slice(0, 10);
+    displayedHistoryItems = [...pendingList, ...remoteRecords].slice(0, 10);
 
-    if (combined.length === 0) {
+    if (displayedHistoryItems.length === 0) {
       container.innerHTML = `<div class="history-empty">目前還沒有任何記帳紀錄</div>`;
       return;
     }
 
     const offlineBanner = isOfflineFallback
-      ? `<div class="offline-notice">目前為離線狀態，恢復網路後將自動補上傳待傳紀錄</div>`
+      ? `<div class="offline-notice">目前為離線狀態，雲端紀錄需連線後才可編輯或刪除</div>`
       : "";
 
-    const listHtml = combined.map(r => {
-      const parsedDate = new Date(r.date);
-      const cleanDate = !isNaN(parsedDate)
-        ? `${parsedDate.getFullYear()}/${String(parsedDate.getMonth() + 1).padStart(2, '0')}/${String(parsedDate.getDate()).padStart(2, '0')}`
-        : r.date;
-
+    const listHtml = displayedHistoryItems.map((r, idx) => {
+      const cleanDate = normalizeDateDisplay(r.date);
       const amtNum = Number(r.amount);
       const isNeg = !isNaN(amtNum) && amtNum < 0;
       const amtText = !isNaN(amtNum) ? amtNum.toLocaleString("zh-TW") : r.amount;
       const pendingBadge = r.isPending ? `<span class="pending-badge">⏳ 待上傳</span>` : "";
+
+      const canModify = r.isPending || (!isOfflineFallback && r.rowIndex);
+      const actionsHtml = canModify ? `
+        <div class="history-actions">
+          <button type="button" class="history-action-btn" onclick="openEditModal(${idx})">編輯</button>
+          <button type="button" class="history-action-btn delete" onclick="deleteHistoryRecord(${idx})">刪除</button>
+        </div>
+      ` : "";
 
       return `
         <div class="history-item">
@@ -1282,6 +1421,7 @@
             <div class="history-note">${escapeHtml(r.content)}</div>
             <div class="history-amount ${isNeg ? 'is-negative' : ''}">${escapeHtml(amtText)}</div>
           </div>
+          ${actionsHtml}
         </div>
       `;
     }).join("");
@@ -1291,6 +1431,200 @@
 
   function closeHistoryModal() {
     document.getElementById("historyModal").classList.remove("show");
+  }
+
+  function normalizeDateDisplay(rawDate) {
+    const str = String(rawDate || "").trim();
+    const slashMatch = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    if (slashMatch) {
+      return `${slashMatch[1]}/${slashMatch[2].padStart(2, '0')}/${slashMatch[3].padStart(2, '0')}`;
+    }
+    const zhMatch = str.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日/);
+    if (zhMatch) {
+      return `${zhMatch[1]}/${zhMatch[2].padStart(2, '0')}/${zhMatch[3].padStart(2, '0')}`;
+    }
+    const parsedDate = new Date(str);
+    if (!isNaN(parsedDate)) {
+      return `${parsedDate.getFullYear()}/${String(parsedDate.getMonth() + 1).padStart(2, '0')}/${String(parsedDate.getDate()).padStart(2, '0')}`;
+    }
+    return str;
+  }
+
+  function toInputDateFormat(rawDate) {
+    return normalizeDateDisplay(rawDate).replace(/\//g, "-");
+  }
+
+  // Edit & Delete History Record Logic
+  function openEditModal(idx) {
+    const item = displayedHistoryItems[idx];
+    if (!item) return;
+
+    editingTarget = {
+      isPending: !!item.isPending,
+      queueIndex: item.queueIndex,
+      rowIndex: item.rowIndex
+    };
+
+    const selectEl = document.getElementById("editCategorySelect");
+    const optionList = CATEGORIES.includes(item.category)
+      ? CATEGORIES
+      : [item.category, ...CATEGORIES];
+    selectEl.innerHTML = optionList
+      .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+      .join("");
+    selectEl.value = item.category;
+
+    document.getElementById("editDateInput").value = toInputDateFormat(item.date);
+    document.getElementById("editAmountInput").value = String(item.amount ?? "");
+    document.getElementById("editContentInput").value = String(item.content ?? "");
+
+    document.getElementById("editModal").classList.add("show");
+  }
+
+  function closeEditModal() {
+    document.getElementById("editModal").classList.remove("show");
+    editingTarget = null;
+  }
+
+  async function saveEditRecord() {
+    if (!editingTarget) return;
+
+    const dateVal = document.getElementById("editDateInput").value;
+    const categoryVal = document.getElementById("editCategorySelect").value;
+    const rawAmount = document.getElementById("editAmountInput").value.trim();
+    const numAmount = Number(rawAmount);
+    const contentVal = document.getElementById("editContentInput").value.trim();
+
+    if (!dateVal) {
+      showToast("請選擇日期");
+      return;
+    }
+    if (!rawAmount || rawAmount === "-" || isNaN(numAmount) || numAmount === 0) {
+      showToast("請輸入有效的正負金額");
+      return;
+    }
+    if (!contentVal) {
+      showToast("請輸入消費內容");
+      return;
+    }
+
+    const formattedDate = dateVal.replace(/-/g, "/");
+
+    // 1. 若為本機離線待傳紀錄
+    if (editingTarget.isPending) {
+      const queue = getOfflineQueue();
+      if (queue[editingTarget.queueIndex]) {
+        queue[editingTarget.queueIndex] = {
+          ...queue[editingTarget.queueIndex],
+          date: formattedDate,
+          category: categoryVal,
+          amount: numAmount,
+          content: contentVal
+        };
+        saveOfflineQueue(queue);
+        closeEditModal();
+        showToast("✅ 已更新本機待傳紀錄");
+        openHistoryModal();
+      }
+      return;
+    }
+
+    // 2. 若為 Google Sheet 雲端紀錄
+    if (!navigator.onLine) {
+      showToast("離線狀態無法修改雲端紀錄");
+      return;
+    }
+
+    const gasUrl = localStorage.getItem(GAS_URL_KEY);
+    const gasToken = localStorage.getItem(GAS_TOKEN_KEY);
+    const btn = document.getElementById("saveEditBtn");
+    btn.disabled = true;
+    btn.textContent = "儲存中...";
+
+    try {
+      const response = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "update",
+          token: gasToken,
+          rowIndex: editingTarget.rowIndex,
+          date: formattedDate,
+          category: categoryVal,
+          amount: numAmount,
+          content: contentVal
+        })
+      });
+
+      const result = await response.json();
+      if (result.status === "success") {
+        closeEditModal();
+        showToast("✅ 已更新 Google Sheet 紀錄！");
+        openHistoryModal();
+      } else {
+        showToast("❌ 更新失敗：" + result.message);
+      }
+    } catch (err) {
+      showToast("❌ 網路錯誤，無法更新紀錄");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "儲存修改";
+    }
+  }
+
+  async function deleteHistoryRecord(idx) {
+    const item = displayedHistoryItems[idx];
+    if (!item) return;
+
+    const cleanDate = normalizeDateDisplay(item.date);
+    const amtText = Number(item.amount).toLocaleString("zh-TW");
+    const confirmed = window.confirm(`確定要刪除這筆紀錄嗎？\n\n${cleanDate}｜${item.category}｜${amtText} 元\n${item.content}`);
+    if (!confirmed) return;
+
+    // 1. 若為本機離線待傳紀錄
+    if (item.isPending) {
+      const queue = getOfflineQueue();
+      queue.splice(item.queueIndex, 1);
+      saveOfflineQueue(queue);
+      showToast("🗑️ 已移除本機待傳紀錄");
+      openHistoryModal();
+      return;
+    }
+
+    // 2. 若為 Google Sheet 雲端紀錄
+    if (!navigator.onLine) {
+      showToast("離線狀態無法刪除雲端紀錄");
+      return;
+    }
+
+    const gasUrl = localStorage.getItem(GAS_URL_KEY);
+    const gasToken = localStorage.getItem(GAS_TOKEN_KEY);
+    const container = document.getElementById("historyContent");
+    container.innerHTML = `<div class="history-empty">刪除紀錄中...</div>`;
+
+    try {
+      const response = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "delete",
+          token: gasToken,
+          rowIndex: item.rowIndex
+        })
+      });
+
+      const result = await response.json();
+      if (result.status === "success") {
+        showToast("🗑️ 已刪除該筆紀錄");
+        openHistoryModal();
+      } else {
+        showToast("❌ 刪除失敗：" + result.message);
+        openHistoryModal();
+      }
+    } catch (err) {
+      showToast("❌ 網路錯誤，無法刪除紀錄");
+      openHistoryModal();
+    }
   }
 
   function escapeHtml(str) {

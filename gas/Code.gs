@@ -7,16 +7,53 @@ function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
 
+    // 1. 驗證 Token
     if (data.token !== SECRET_TOKEN) {
       return createJsonResponse({ status: "error", message: "驗證失敗：Token 錯誤" });
     }
 
+    // 2. 開啟指定工作表
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ss.getSheetByName(SHEET_NAME);
     if (!sheet) {
       return createJsonResponse({ status: "error", message: "找不到工作表：" + SHEET_NAME });
     }
 
+    const action = data.action || "create";
+
+    // 3A. 編輯既有紀錄
+    if (action === "update") {
+      const rowIndex = Number(data.rowIndex);
+      const lastRow = sheet.getLastRow();
+      // 標題列在第 2 列，資料列從第 3 列開始
+      if (!rowIndex || rowIndex < 3 || rowIndex > lastRow) {
+        return createJsonResponse({ status: "error", message: "無效的資料列號，請重新整理歷史紀錄" });
+      }
+
+      const amountVal = Number(data.amount);
+      sheet.getRange(rowIndex, 1, 1, 4).setValues([[
+        data.date || "",
+        data.category || "",
+        isNaN(amountVal) ? (data.amount || 0) : amountVal,
+        data.content || ""
+      ]]);
+
+      return createJsonResponse({ status: "success", message: "修改成功" });
+    }
+
+    // 3B. 刪除既有紀錄 (整列刪除，下方資料自動上移)
+    if (action === "delete") {
+      const rowIndex = Number(data.rowIndex);
+      const lastRow = sheet.getLastRow();
+      if (!rowIndex || rowIndex < 3 || rowIndex > lastRow) {
+        return createJsonResponse({ status: "error", message: "無效的資料列號，請重新整理歷史紀錄" });
+      }
+
+      sheet.deleteRow(rowIndex);
+      return createJsonResponse({ status: "success", message: "刪除成功" });
+    }
+
+    // 3C. 新增紀錄 (預設)
     const amountVal = Number(data.amount);
     sheet.appendRow([
       data.date || "",
@@ -34,6 +71,7 @@ function doPost(e) {
 
 function doGet(e) {
   try {
+    // 回傳最新 10 筆資料與 AA2 總餘額
     if (e && e.parameter && e.parameter.action === "history") {
       if (e.parameter.token !== SECRET_TOKEN) {
         return createJsonResponse({ status: "error", message: "驗證失敗：Token 錯誤" });
@@ -50,6 +88,7 @@ function doGet(e) {
       const totalBalance = rawTotal !== "" && !isNaN(Number(rawTotal)) ? Number(rawTotal) : null;
 
       const lastRow = sheet.getLastRow();
+      // 標題列在第 2 列，故資料從第 3 列開始
       if (lastRow <= 2) {
         return createJsonResponse({
           status: "success",
@@ -63,12 +102,13 @@ function doGet(e) {
       const values = sheet.getRange(startRow, 1, numRows, 4).getValues();
       const tz = ss.getSpreadsheetTimeZone();
 
-      const records = values.map(row => {
+      const records = values.map((row, idx) => {
         let dateStr = row[0];
         if (dateStr instanceof Date) {
           dateStr = Utilities.formatDate(dateStr, tz, "yyyy/MM/dd");
         }
         return {
+          rowIndex: startRow + idx,
           date: String(dateStr || ""),
           category: String(row[1] || ""),
           amount: row[2] !== "" ? Number(row[2]) : 0,
