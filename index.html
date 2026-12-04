@@ -892,7 +892,8 @@
     "服飾", "旅遊", "電子產品",
     "健身房", "交際應酬", "保險",
     "孝親", "安太座", "學習深造",
-    "繳稅", "副業", "意外"
+    "繳稅", "副業", "意外",
+    "園藝", "美容美髮"
   ];
 
   // 各類別專屬快速標籤（程式渲染時會確保每個類別都有「核銷」）
@@ -917,7 +918,9 @@
     "學習深造": ["書籍", "線上課程", "檢定報名"],
     "繳稅": ["地價稅", "房屋稅", "綜所稅", "牌照稅/燃料費"],
     "副業": ["進貨/耗材", "軟體訂閱", "接案收入"],
-    "意外": ["罰單", "維修", "臨時支出"]
+    "意外": ["罰單", "維修", "臨時支出"],
+    "園藝": ["盆栽/植物", "培養土/介質", "肥料/藥劑", "花盆/資材", "蝦皮"],
+    "美容美髮": ["剪髮", "洗髮/護髮", "染/燙髮", "保養品", "蝦皮"]
   };
 
   const DEFAULT_TAGS = ["蝦皮", "現金", "刷卡"];
@@ -1273,23 +1276,17 @@
       }
     };
 
-    // 1. 回填日期
     document.getElementById("recordDate").value = cleanDate.replace(/\//g, "-");
-
-    // 2. 回填類別並更新下方對應的快速標籤
     selectCategory(record.category || DEFAULT_CATEGORY);
 
-    // 3. 回填金額與正負號顏色
     const amtEl = document.getElementById("amountInput");
     const amtStr = record.amount !== undefined && record.amount !== null ? String(record.amount) : "";
     amtEl.value = amtStr;
     updateAmountStyle(amtStr);
 
-    // 4. 回填內容並更新清除鈕狀態
     document.getElementById("contentInput").value = record.content || "";
     updateClearContentBtn();
 
-    // 5. 顯示編輯橫幅並切換底部按鈕文案
     const amtText = !isNaN(Number(record.amount)) ? Number(record.amount).toLocaleString("zh-TW") : record.amount;
     document.getElementById("editBannerText").textContent = `✏️ 正在編輯第 ${record.rowIndex} 列（${cleanDate} ${record.category} · ${amtText}元）`;
     document.getElementById("editBanner").classList.add("show");

@@ -71,7 +71,7 @@ function doPost(e) {
 
 function doGet(e) {
   try {
-    // 回傳最新 10 筆資料與 AA2 總餘額
+    // 回傳最新 10 筆資料與 E2 總餘額
     if (e && e.parameter && e.parameter.action === "history") {
       if (e.parameter.token !== SECRET_TOKEN) {
         return createJsonResponse({ status: "error", message: "驗證失敗：Token 錯誤" });
@@ -83,8 +83,8 @@ function doGet(e) {
         return createJsonResponse({ status: "error", message: "找不到工作表：" + SHEET_NAME });
       }
 
-      // 讀取 AA2 總餘額儲存格
-      const rawTotal = sheet.getRange("AA2").getValue();
+      // 讀取 E2 總餘額儲存格
+      const rawTotal = sheet.getRange("E2").getValue();
       const totalBalance = rawTotal !== "" && !isNaN(Number(rawTotal)) ? Number(rawTotal) : null;
 
       const lastRow = sheet.getLastRow();
