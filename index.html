@@ -393,6 +393,11 @@
       display: flex;
     }
 
+    /* 確保刪除確認視窗疊在歷史紀錄視窗上方 */
+    #deleteConfirmModal {
+      z-index: 150;
+    }
+
     .modal-card {
       background: var(--card-bg);
       width: 100%;
